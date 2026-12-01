@@ -183,3 +183,34 @@ test("shutdown during a press stops the mic for good", () => {
   listener.stop();
   assert.deepEqual(log.states, [true, false]);
 });
+
+test("mic asks for a play-and-record audio session so AirPods can be used, and resets it on shutdown", () => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+  const audioSession = { type: "auto" };
+  Object.defineProperty(globalThis, "navigator", { value: { audioSession }, configurable: true, writable: true });
+  try {
+    const { listener, engine } = setup();
+    assert.equal(audioSession.type, "auto");
+    listener.start();
+    assert.equal(audioSession.type, "play-and-record");
+    assert.equal(engine().starts, 1);
+    listener.shutdown();
+    assert.equal(audioSession.type, "auto");
+  } finally {
+    if (original) Object.defineProperty(globalThis, "navigator", original);
+    else delete globalThis.navigator;
+  }
+});
+
+test("browsers without an audio session still start the mic", () => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+  Object.defineProperty(globalThis, "navigator", { value: {}, configurable: true, writable: true });
+  try {
+    const { listener, engine } = setup();
+    listener.start();
+    assert.equal(engine().starts, 1);
+  } finally {
+    if (original) Object.defineProperty(globalThis, "navigator", original);
+    else delete globalThis.navigator;
+  }
+});
