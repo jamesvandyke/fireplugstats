@@ -196,6 +196,17 @@ test("mic asks for a play-and-record audio session so AirPods can be used, and r
     assert.equal(engine().starts, 1);
     listener.shutdown();
     assert.equal(audioSession.type, "auto");
+    // The engine ending on its own between presses also releases the session,
+    // and shutdown resets it even when the engine has already stopped.
+    listener.start();
+    listener.stop();
+    mock.timers.tick(TAIL_MS);
+    assert.equal(audioSession.type, "play-and-record");
+    engine().end();
+    assert.equal(audioSession.type, "auto");
+    audioSession.type = "play-and-record";
+    listener.shutdown();
+    assert.equal(audioSession.type, "auto");
   } finally {
     if (original) Object.defineProperty(globalThis, "navigator", original);
     else delete globalThis.navigator;

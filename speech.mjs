@@ -79,6 +79,7 @@ export function createVoiceListener({ onText, onInterim, onError, onState, onDeb
       heard = [];
       baseline = 0;
       if (holding) run();
+      else setAudioSession("auto", log);
     };
     return recognition;
   }
@@ -94,6 +95,7 @@ export function createVoiceListener({ onText, onInterim, onError, onState, onDeb
       // Already running is fine; anything else means no mic.
       if (error?.name === "InvalidStateError") running = true;
       else {
+        setAudioSession("auto", log);
         holding = false;
         onState?.(false);
         onError?.(error?.name === "NotAllowedError" ? "not-allowed" : "start-failed");
@@ -135,10 +137,10 @@ export function createVoiceListener({ onText, onInterim, onError, onState, onDeb
       tail = null;
       carried = [];
       if (pressing) onState?.(false);
+      setAudioSession("auto", log);
       if (!recognition || !running) return;
       log("shutdown");
       try { recognition.abort(); } catch { /* already stopped */ }
-      setAudioSession("auto", log);
     },
   };
 }
