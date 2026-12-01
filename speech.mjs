@@ -11,6 +11,21 @@
 
 export const TAIL_MS = 900;
 
+// Safari's default audio session leaves the mic on the iPhone itself even with
+// AirPods connected. Asking for a "play-and-record" session (Safari 16.4+) is
+// what lets iOS route the input to a Bluetooth headset, as in a phone call.
+// "auto" goes back to normal once the mic is off.
+function setAudioSession(type, log) {
+  const session = globalThis.navigator?.audioSession;
+  if (!session || session.type === type) return;
+  try {
+    session.type = type;
+    log(`audioSession ${type}`);
+  } catch (error) {
+    log(`audioSession ${type} failed ${error?.name || error}`);
+  }
+}
+
 function Recognition() {
   return globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition;
 }
@@ -64,11 +79,13 @@ export function createVoiceListener({ onText, onInterim, onError, onState, onDeb
       heard = [];
       baseline = 0;
       if (holding) run();
+      else setAudioSession("auto", log);
     };
     return recognition;
   }
 
   function run() {
+    setAudioSession("play-and-record", log);
     try {
       engine().start();
       running = true;
@@ -78,6 +95,7 @@ export function createVoiceListener({ onText, onInterim, onError, onState, onDeb
       // Already running is fine; anything else means no mic.
       if (error?.name === "InvalidStateError") running = true;
       else {
+        setAudioSession("auto", log);
         holding = false;
         onState?.(false);
         onError?.(error?.name === "NotAllowedError" ? "not-allowed" : "start-failed");
@@ -119,6 +137,7 @@ export function createVoiceListener({ onText, onInterim, onError, onState, onDeb
       tail = null;
       carried = [];
       if (pressing) onState?.(false);
+      setAudioSession("auto", log);
       if (!recognition || !running) return;
       log("shutdown");
       try { recognition.abort(); } catch { /* already stopped */ }

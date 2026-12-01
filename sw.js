@@ -1,4 +1,4 @@
-const CACHE = "fireplug-stats-v33";
+const CACHE = "fireplug-stats-v34";
 const ASSETS = [
   "./",
   "./index.html",
@@ -6,14 +6,14 @@ const ASSETS = [
   "./summary.html",
   "./admin.html",
   "./styles.css?v=27",
-  "./app.js?v=30",
+  "./app.js?v=31",
   "./watch.js?v=18",
   "./summary.js?v=22",
   "./lineups.mjs?v=19",
   "./rosters.mjs?v=1",
   "./colors.mjs?v=1",
   "./voice.mjs?v=4",
-  "./speech.mjs?v=5",
+  "./speech.mjs?v=6",
   "./admin.js?v=17",
   "./manifest.webmanifest",
   "./icon.svg",
